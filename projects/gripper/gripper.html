@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embodied Gripper</title>
+
+  <!-- favicon -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+
+  <!-- social previews-->
+  <meta property="og:title" content="Embodied Gripper" />
+  <meta property="og:type" content="website" />
+  <meta property="og:URL" content="https://www.tedstaley.com" />
+  <meta property="og:image" content="PAGEIMAGE" />
+  <meta property="og:description" content="Embodied gripper project." />
+
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+  <link href="../../style.css" rel="stylesheet" />
+  <script type="text/javascript" src="../../script.js"></script>
+
+  <!-- code highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</head>
+
+<header>
+  <div style="width:100%; max-width:1100px; height:50px; margin:auto; display: flex; justify-content: right;">
+    <!-- left logo -->
+    <div style="display: flex; justify-content: left; width:35%; height:100%;">
+      <a href="../../index.html">
+      <div class="logo">
+        Ted Staley
+      </div>
+      </a>
+    </div>
+
+    <!-- right buttons, if wide enough -->
+    <div class="right-buttons-desktop">
+      <div style="display: flex; justify-content: right;">
+        <a href="../../technical.html"><div class="navbtn">Posts</div></a>
+        <a href="../../projects/gripper/gripper.html"><div class="navbtn">Gripper</div></a>
+        <a href="../../about.html"><div class="navbtn">About</div></a>
+      </div>
+    </div>
+
+    <!-- right buttons, if mobile or too thin -->
+    <div class="right-burger-holder">
+      <!-- this is the menu button -->
+      <div style="display: flex; justify-content: right;">
+        <div class="burger" id="burger" onclick="toggle_burger()"><i class="fa fa-bars"></i></div>
+      </div>
+    </div>
+
+
+  </div>
+</header>
+
+<body>
+  <!-- vertical menu if hamburger is clicked -->
+  <div class="mobile-menu-holder">
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="../../technical.html"><div class="mobilenavbtn">Posts</div></a>
+    <a href="../../projects/gripper/gripper.html"><div class="mobilenavbtn">Gripper</div></a>
+    <a href="../../about.html"><div class="mobilenavbtn">About</div></a>
+  </div>
+  </div>
+
+  <div class="main">
+  <div class="main-next"><h3>Embodied Gripper Project</h3>
+
+<p>When collecting manipulation data, the most intuitive method for a human demonstrator would be to use their own hands. The most straightforward case for robot learning is if the robot is physically moved through the demonstrated motions.</p>
+
+<p>Maybe both are possible? The embodied gripper allows me to assume control of a robot arm by placing my hand inside the gripper itself. I adapt to completing a task with a "claw", and simultaneously the robot experiences the demonstration. My current setup uses an end-effector camera and overhead camera for perception:</p>
+
+<p class='imgwrap'><img class='inlineimg'  src="stitched_grid_yam.gif" alt="grid" style="width:100%;"/></p>
+
+<p>A key question is how to reconcile differences in perception between human-in-the-loop operation and autonomous behavior. In particular, the human would be visible in the overhead view during data collection or HIL setups, but the robot should not expect the human in the scene if it will behave autonomously.</p>
+
+<p>For now, I am using inpainting to remove my arm from collected demonstrations. I have a working pipeline for post-processing overhead videos, although there are some remaining artifacts:</p>
+
+<p class='imgwrap'><img class='inlineimg'  src="stitched.gif" alt="stitched" style="width:80%;"/></p>
+
+<p>I am currently (Dec 26) working on training proof-of-concept flow policies on the above data. Beyond imitation learning, I am interested in how this setup might enable learning through shared control, and how the system design can be improved to remove perception differences mentioned above. I’d also like to use this platform to explore other questions of interest, like relying on vision vs touch sensing.</p>
+
+<h3>Work to Date</h3>
+
+<ul>
+<li><p>[Oct 26] Set up a <a href="./posts/robocell/robocell.html">home robot workstation</a> with the YAM arm, dedicated desktop, multiple overhead cameras and an end-effector camera.</p></li>
+<li><p>[Oct-Nov 26] Designed and printed <a href="./posts/embyam/embodied_yam.html">initial concept</a> for the embodied gripper, and spent lots of time working on an inpainting pipeline.</p></li>
+<li><p>[Nov 26] Tried <a href="./posts/embyam_gv2/gripper_v2.html">two more gripper iterations</a> to make operation easier, made custom end-effector camera bracket, and upgraded the workstation further.</p></li>
+<li><p>[Dec 26] Use the gripper to pick-and-place a wooden cube about 500 times. I am now an expert at cube. When I get some policies going I will do a breakdown of the dataset in that post.</p></li>
+<li><p>[Dec 26] Training some UNet flow policies. Stay tuned. </p></li>
+</ul>
+
+<h3>Future Plans</h3>
+
+<ul>
+<li><p>Basic experiments on data quantity, action representation, information bottlenecking on overhead view, etc. Essentially, let my computer train lots of policies while I enjoy the holidays, then return to this project and test all of them.</p></li>
+<li><p>Explore removing the overhead view or some alternative scene representations that reduce difference in HIL vs autonomous control. Also consider training on both in-painted and original data.</p></li>
+<li><p>Try a slightly more difficult task, and a <em>very</em> difficult one.</p></li>
+<li><p>Do some DAgger'ing and some RL'ing. Is the embodied gripper helpful for corrections?</p></li>
+<li><p>Much more.</p></li>
+</ul>
+<div style='width:100%;height:50px;'></div>
+<h3>Relevant Posts:</h3>
+<a href='../../posts/embyam_gv2/gripper_v2.html'>
+<div class="postpreview">
+<div class='postpreview_image' style='background-image:url("../../posts/embyam_gv2/preview.png");'></div>
+<div class="postpreview_text">
+<p class='postpreview_title'>Embodied Gripper V2</p>
+<p class='postpreview_subtitle'>And Workstation Improvements</p>
+<p class='postpreview_date'>December 12, 2026</p>
+</div>
+</div>
+</a>
+<a href='../../posts/embyam/embodied_yam.html'>
+<div class="postpreview">
+<div class='postpreview_image' style='background-image:url("../../posts/embyam/preview.png");'></div>
+<div class="postpreview_text">
+<p class='postpreview_title'>Embodied YAM Gripper</p>
+<p class='postpreview_subtitle'>For Hands-On Data Collection</p>
+<p class='postpreview_date'>October 25, 2026</p>
+</div>
+</div>
+</a>
+<a href='../../posts/robocell/robocell.html'>
+<div class="postpreview lastpostpreview">
+<div class='postpreview_image' style='background-image:url("../../posts/robocell/cover.png");'></div>
+<div class="postpreview_text">
+<p class='postpreview_title'>A Home Robocell</p>
+<p class='postpreview_subtitle'>Planting a YAM in my Basement</p>
+<p class='postpreview_date'>October 02, 2026</p>
+</div>
+</div>
+</a></div>
+</div>
+
+<br/>
+<br/>
+<div class="footer">
+	<div style="width:100%;height:20px;"></div>
+	<div class="footer_container" style="width:100%; max-width:900px; margin:auto; display: flex; justify-content: left;">
+
+		<!-- left info -->
+		<div style="width:40%; max-width:40%;height:100%;text-align:left;">
+			<p class="footerlink"><a class="footerlinka" href="https://github.com/ewmstaley">Github</a></p>
+			<p class="footerlink"><a class="footerlinka" href="https://scholar.google.com/citations?hl=en&user=8sqgudsAAAAJ&view_op=list_works&sortby=pubdate">Google Scholar</a></p>
+			<p class="footerlink"><a class="footerlinka" href="https://www.linkedin.com/in/ted-staley-7284874b">LinkedIn</a></p>
+			<div style="width:100%;height:20px;"></div>
+			<p class="footerlink" style="color:#555;">Copyright &copy; 2026 Ted Staley</p>
+		</div>
+
+		<!-- filler -->
+		<div style="width:5%;height:100%;"></div>
+
+		<!-- right info -->
+		<div style="width:55%; max-width:55%;height:100%;text-align:right;">
+			<p class="footerlink" style="text-align:right;">edward.staley@jhuapl.edu</p>
+			<p class="footerlink" style="text-align:right;">ewmstaley@gmail.com</p>
+		</div>
+
+	</div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gripper V2</title>
+
+  <!-- favicon -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+
+  <!-- social previews-->
+  <meta property="og:title" content="Gripper V2" />
+  <meta property="og:type" content="website" />
+  <meta property="og:URL" content="https://www.tedstaley.com" />
+  <meta property="og:image" content="cover.png" />
+  <meta property="og:description" content="And Workstation Improvements" />
+
+  <!-- fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+  <link href="../../style.css" rel="stylesheet" />
+  <script type="text/javascript" src="../../script.js"></script>
+
+  <!-- code highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</head>
+
+<header>
+  <div style="width:100%; max-width:1100px; height:50px; margin:auto; display: flex; justify-content: right;">
+    <!-- left logo -->
+    <div style="display: flex; justify-content: left; width:35%; height:100%;">
+      <a href="../../index.html">
+      <div class="logo">
+        Ted Staley
+      </div>
+      </a>
+    </div>
+
+    <!-- right buttons, if wide enough -->
+    <div class="right-buttons-desktop">
+      <div style="display: flex; justify-content: right;">
+        <a href="../../technical.html"><div class="navbtn">Posts</div></a>
+        <a href="../../projects/gripper/gripper.html"><div class="navbtn">Gripper</div></a>
+        <a href="../../about.html"><div class="navbtn">About</div></a>
+      </div>
+    </div>
+
+    <!-- right buttons, if mobile or too thin -->
+    <div class="right-burger-holder">
+      <!-- this is the menu button -->
+      <div style="display: flex; justify-content: right;">
+        <div class="burger" id="burger" onclick="toggle_burger()"><i class="fa fa-bars"></i></div>
+      </div>
+    </div>
+
+
+  </div>
+</header>
+
+<body>
+  <!-- vertical menu if hamburger is clicked -->
+  <div class="mobile-menu-holder">
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="../../technical.html"><div class="mobilenavbtn">Posts</div></a>
+    <a href="../../projects/gripper/gripper.html"><div class="mobilenavbtn">Gripper</div></a>
+    <a href="../../about.html"><div class="mobilenavbtn">About</div></a>
+  </div>
+  </div>
+
+  <div class="main">
+  <div class="main-next"><h1>Embodied Gripper V2</h1>
+
+<h2>And Workstation Improvements</h2>
+
+<p class='author'>December 12, 2026</p>
+
+<div class='coverwrap' style='background-image:url("cover.png");'></div>
+
+<p>My <a href="https://www.tedstaley.com/posts/embyam/embodied_yam.html">initial prototype</a> of an embodied gripper was close to my goal operating a YAM arm with my own hand, but once I began thinking about collecting a dataset of demonstrations, a few design choices needed to be reconsidered. Similarly, I wanted make sure my robot workstation was more polished before investing time into data collection. This post is just to document these changes. Since making them, I have begun collecting hundreds of demos for a simple pick-and-place task, and will be training a flow policy in the next week or so to make sure that this is a valid data source.</p>
+
+<p>There are three key areas of improvement: the gripper, the camera bracket, and the workstation.</p>
+
+<h3>The Gripper</h3>
+
+<p>The first version of the gripper was fairly easy to use for a single motion like picking and placing an object. However, resetting the arm to a home position for a second demo actually proved really difficult. A key design choice in the initial prototype was to leave the bottom completely open, which allowed easy access to the gripper and could accommodate different hand sizes. Aiming for simplicity, the inside of the gripper was just a flat wall on either side.</p>
+
+<p>Combined, these two elements made it very difficult to move the gripper downwards or backwards towards the base. Extending the arm to reach something is easy: you just push into the gripper. When pulling backwards, there is nothing to grip for the user besides smooth plastic. When pushing downwards towards the table, there is nothing to push against if the gripper is horizontal. You essentially need to point the gripper "nose" downward like a plane in order to exert force. Version 1 shown below:</p>
+
+<p class='imgwrap'><img class='inlineimg'  src="image-20261212155301465.png" alt="image-20261212155301465" style="zoom:67%;" /></p>
+
+<p>However, some aspects of the design worked well. The general shape was easy to use and the mounting system worked, besides putting the gripper tips too low for the standard end-effector camera mount. The best part of this gripper was that when fully closed, the two plastic sides were about half a centimeter apart, which leaves room for rubber pads to be applied on the inside of the finger tips. I used some cheap mousepads from Amazon that I cut up and adhered to the grippers, rubber facing out. They are quite grippy. Here is a view of the left gripper, showing the inside pad and the back:</p>
+
+<p class='imgwrap'><img class='inlineimg'  src="image-20261212155748846.png" alt="image-20261212155748846" style="zoom: 67%;" /></p>
+
+<p>To add something to grip on the inside, I used more of the mousepad material to make internal ridges. This works ok, but could be better solved with making a texture there in the first place.</p>
+
+<p>I then explored a revised gripper that mostly solved these problems. I closed the opening on the bottom of each finger and added ridges internally so that your fingers have something to exert force against. However, I also started overthinking things and decided to make the gripper angled relative to the mounting plate. My thinking was that for overhead grasps (claw-machine style), you would not need to point your fingers straight downward, which is an awkward motion. </p>
+
+<p>This was perhaps a good idea but it turns out that not having the gripper at a right angles is unintuitive to control. The arm moves one way but your hand is oriented slightly differently, and for precise movements this seemed not worth the confusion.</p>
+
+<p>I also found a 3D printing site that offered no extra cost for red. So this one was red. </p>
+
+<p class='imgwrap'><img class='inlineimg'  src="image-20261212160434990.png" alt="image-20261212160434990" style="zoom: 67%;" /></p>
+
+<p>Finally, a third prototype corrected this strange angle (and color) choice and results in a solid working version. I also extended the fingers by about a centimeter and continued tapering them. This one is easy to control, and I can apply force in any direction. It is still not a perfect setup, but any strangeness in motion now comes from things like motor friction and not the gripper itself. Good enough for now.</p>
+
+<p>Current version:</p>
+
+<p class='imgwrap'><img class='inlineimg'  src="image-20261212160739342.png" alt="image-20261212160739342" style="zoom:67%;" /></p>
+
+<p>As an aside, I also learned a lot about 3D printing while doing this. The first prototype was Nylon and I overpaid for it. The last two are PETG and all three are from different services, just to try out some options. The last version cost about $35 for the one-off print.</p>
+
+<h3>The Camera Bracket</h3>
+
+<p>This is a small but critical adjustment. I initially added my new gripper without repositioning the end-effector camera, and the fingertips were too low to be seen. I tried to copy the existing YAM bracket as best as possible, with about a 20 degree sharper angle so that the camera looks directly at the fingertips.</p>
+
+<p class='imgwrap'><img class='inlineimg'  src="image-20261212163154548.png" alt="image-20261212163154548" style="zoom:67%;" /></p>
+
+<h3>The Workstation</h3>
+
+<p>I also made a nice change to the workstation: I added white panels to the sides and back. In addition to looking much more professional, there are two technical advantages: (1) There are no longer shifting cables or objects in the background, which might be a confounding variable in training.  (2) The panels reflect light, similar to a white sheet of printer paper, making the whole area feel brighter. Shadows in the scene are much less intense than previously.</p>
+
+<p>These are really just two aspects of the same problem: given that the scene is fairly sparse, I really want to avoid strong shadows or colors that appear for a few demonstrations only and may confuse a trained policy. Contending with these confounders in the real world is a really important problem, but not something I want to have to think about in my initial experiments with this setup.</p>
+
+<p>Below, the evolution of the workstation. Initially it was just some cameras and some back overhead lights. Then I added lamps! Now panels!</p>
+
+<p class='imgwrap'><img class='inlineimg'  src="image-20261212164105063.png" alt="image-20261212164105063" /></p>
+
+<h3>What Now?</h3>
+
+<p>Now, data collection. I have started collecting data of a simple pick-and-place task, picking up a cube and placing it on a raise pedestal.</p>
+
+<p>This is really easy to do (!), which is in some respects the main idea behind this project: make data collection intuitive and easy. After proving this out on a basic single task, there are tons of directions to go. More thoughts on that soon!</p>
+
+<p class='imgwrap'><img class='inlineimg'  src="demos.gif" alt="demos" /></p>
+<div style='width:100%;height:50px;'></div>
+<h3>Recent Posts:</h3>
+<a href='../../posts/embyam_gv2/gripper_v2.html'>
+<div class="postpreview">
+<div class='postpreview_image' style='background-image:url("../../posts/embyam_gv2/preview.png");'></div>
+<div class="postpreview_text">
+<p class='postpreview_title'>Embodied Gripper V2</p>
+<p class='postpreview_subtitle'>And Workstation Improvements</p>
+<p class='postpreview_date'>December 12, 2026</p>
+</div>
+</div>
+</a>
+<a href='../../posts/embyam/embodied_yam.html'>
+<div class="postpreview">
+<div class='postpreview_image' style='background-image:url("../../posts/embyam/preview.png");'></div>
+<div class="postpreview_text">
+<p class='postpreview_title'>Embodied YAM Gripper</p>
+<p class='postpreview_subtitle'>For Hands-On Data Collection</p>
+<p class='postpreview_date'>October 25, 2026</p>
+</div>
+</div>
+</a>
+<a href='../../posts/iros26/iros26.html'>
+<div class="postpreview lastpostpreview">
+<div class='postpreview_image' style='background-image:url("../../posts/iros26/cover.png");'></div>
+<div class="postpreview_text">
+<p class='postpreview_title'>IROS 2026</p>
+<p class='postpreview_subtitle'>Poster Presentation and Favorites</p>
+<p class='postpreview_date'>October 05, 2026</p>
+</div>
+</div>
+</a>
+
+
+<a href=../../technical.html><p class="oldpostlink">More Posts</p></a></div>
+</div>
+
+<br/>
+<br/>
+<div class="footer">
+	<div style="width:100%;height:20px;"></div>
+	<div class="footer_container" style="width:100%; max-width:900px; margin:auto; display: flex; justify-content: left;">
+
+		<!-- left info -->
+		<div style="width:40%; max-width:40%;height:100%;text-align:left;">
+			<p class="footerlink"><a class="footerlinka" href="https://github.com/ewmstaley">Github</a></p>
+			<p class="footerlink"><a class="footerlinka" href="https://scholar.google.com/citations?hl=en&user=8sqgudsAAAAJ&view_op=list_works&sortby=pubdate">Google Scholar</a></p>
+			<p class="footerlink"><a class="footerlinka" href="https://www.linkedin.com/in/ted-staley-7284874b">LinkedIn</a></p>
+			<div style="width:100%;height:20px;"></div>
+			<p class="footerlink" style="color:#555;">Copyright &copy; 2026 Ted Staley</p>
+		</div>
+
+		<!-- filler -->
+		<div style="width:5%;height:100%;"></div>
+
+		<!-- right info -->
+		<div style="width:55%; max-width:55%;height:100%;text-align:right;">
+			<p class="footerlink" style="text-align:right;">edward.staley@jhuapl.edu</p>
+			<p class="footerlink" style="text-align:right;">ewmstaley@gmail.com</p>
+		</div>
+
+	</div>
+
+</div>
+
+</body>
+</html>
