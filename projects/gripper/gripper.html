@@ -81,13 +81,15 @@
 
 <p>Maybe both are possible? The embodied gripper allows me to assume control of a robot arm by placing my hand inside the gripper itself. I adapt to completing a task with a "claw", and simultaneously the robot experiences the demonstration. My current setup uses an end-effector camera and overhead camera for perception:</p>
 
-<p class='imgwrap'><img class='inlineimg'  src="stitched_grid_yam.gif" alt="grid" style="width:100%;"/></p>
+<!--<img src="stitched_grid_yam.gif" alt="grid" style="width:100%;"/>-->
+
+<p class='imgwrap'><video autoplay loop muted playsinline poster="placeholder.jpg" width="100%"><source src="stitched.mp4" type="video/mp4"></video></p>
 
 <p>A key question is how to reconcile differences in perception between human-in-the-loop operation and autonomous behavior. In particular, the human would be visible in the overhead view during data collection or HIL setups, but the robot should not expect the human in the scene if it will behave autonomously.</p>
 
 <p>For now, I am using inpainting to remove my arm from collected demonstrations. I have a working pipeline for post-processing overhead videos, although there are some remaining artifacts:</p>
 
-<p class='imgwrap'><img class='inlineimg'  src="stitched.gif" alt="stitched" style="width:80%;"/></p>
+<p class='imgwrap'><video autoplay loop muted playsinline poster="placeholder_org_clean.jpg" width="90%"><source src="stitched_org_clean.mp4" type="video/mp4"></video></p>
 
 <p>I am currently (Dec 26) working on training proof-of-concept flow policies on the above data. Beyond imitation learning, I am interested in how this setup might enable learning through shared control, and how the system design can be improved to remove perception differences mentioned above. I’d also like to use this platform to explore other questions of interest, like relying on vision vs touch sensing.</p>
 
@@ -95,10 +97,22 @@
 
 <ul>
 <li><p>[Oct 26] Set up a <a href="../../posts/robocell/robocell.html">home robot workstation</a> with the YAM arm, dedicated desktop, multiple overhead cameras and an end-effector camera.</p></li>
+
 <li><p>[Oct-Nov 26] Designed and printed <a href="../../posts/embyam/embodied_yam.html">initial concept</a> for the embodied gripper, and spent lots of time working on an inpainting pipeline.</p></li>
+
 <li><p>[Nov 26] Tried <a href="../../posts/embyam_gv2/gripper_v2.html">two more gripper iterations</a> to make operation easier, made custom end-effector camera bracket, and upgraded the workstation further.</p></li>
+
 <li><p>[Dec 26] Use the gripper to pick-and-place a wooden cube about 500 times. I am now an expert at cube. When I get some policies going I will do a breakdown of the dataset in that post.</p></li>
-<li><p>[Dec 26] Training some UNet flow policies. Stay tuned. </p></li>
+
+<li><p>[Dec 26] Trained initial flow policy, with mixed results. Formal write up after the following tweaks:</p>
+
+<ul>
+<li><p><strong>The policy gets stuck when placing the cube.</strong> Probably I have pauses in my demonstrations that sometimes exceed one action chunk in length, so the policy just repeatedly predicts no motion. Should be fixable by removing stretches of near-zero motion from recorded data.</p></li>
+
+<li><p><strong>The policy doesn't always approach the cube from the correct angle.</strong> I always approached the cube square with one of its faces, which means that there is no data about re-aligning the gripper if an approach becomes misaligned. I need to collect some additional small gripper re-alignment demonstrations and add those to the dataset.</p></li>
+
+<li><p><strong>Inference is creating jerky motion.</strong> This is a known issue with generative policies. Lots of options to make this better. I will probably start with just trying to speed up inference to something usable and save complex interventions for later.</p></li>
+</ul></li>
 </ul>
 
 <h3>Future Plans</h3>
@@ -107,7 +121,7 @@
 <li><p>Basic experiments on data quantity, action representation, information bottlenecking on overhead view, etc. Essentially, let my computer train lots of policies while I enjoy the holidays, then return to this project and test all of them.</p></li>
 <li><p>Explore removing the overhead view or some alternative scene representations that reduce difference in HIL vs autonomous control. Also consider training on both in-painted and original data.</p></li>
 <li><p>Try a slightly more difficult task, and a <em>very</em> difficult one.</p></li>
-<li><p>Do some DAgger'ing and some RL'ing. Is the embodied gripper helpful for corrections?</p></li>
+<li><p>Do some more formal correction interventions or RL. Is the embodied gripper helpful for corrections?</p></li>
 <li><p>Much more.</p></li>
 </ul>
 <div style='width:100%;height:50px;'></div>
